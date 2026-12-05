@@ -1,0 +1,327 @@
+<Window x:Class="PaintStoreWarehouse.Views.EditProductWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:PaintStoreWarehouse.Views"
+        Title="Festéktermék módosítása és törlése"
+        Height="740"
+        Width="1200"
+        MinHeight="450"
+        MinWidth="680"
+        ResizeMode="CanResizeWithGrip"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource PageBgBrush}"
+        Loaded="Window_Loaded">
+    <Window.Resources>
+        <views:ZeroStockConverter x:Key="ZeroStockConverter" />
+
+        <Style x:Key="StockCellStyle" TargetType="DataGridCell" BasedOn="{StaticResource ModernDataGridCellStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding RaktarKeszletDb, Converter={StaticResource ZeroStockConverter}}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource ZeroStockBgBrush}" />
+                    <Setter Property="Foreground" Value="{StaticResource ZeroStockFgBrush}" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" MinHeight="120" />
+            <RowDefinition Height="8" />
+            <RowDefinition Height="315" MinHeight="135" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Background="{StaticResource DarkNavyBrush}"
+                CornerRadius="6"
+                Padding="14,10"
+                Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="Festéktermék módosítása és törlése"
+                           Foreground="White"
+                           FontSize="16"
+                           FontWeight="Bold" />
+                <TextBlock Text="Válasszon ki egy terméket a felső listából az adatok (árak, készlet, típus vagy gyártó) módosításához, illetve a termék törléséhez. A középső elválasztó sáv egérrel húzható."
+                           Foreground="#D9E2F3"
+                           FontSize="12"
+                           TextWrapping="Wrap"
+                           Margin="0,3,0,0" />
+            </StackPanel>
+        </Border>
+
+        <DataGrid x:Name="DgProducts"
+                  Grid.Row="1"
+                  Style="{StaticResource ModernDataGridStyle}"
+                  SelectionChanged="DgProducts_SelectionChanged">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID"
+                                    Binding="{Binding TermekId}"
+                                    Width="55"
+                                    ElementStyle="{StaticResource CenterCellTextStyle}" />
+                <DataGridTextColumn Header="Gyártó neve"
+                                    Binding="{Binding GyartoNev}"
+                                    Width="175" />
+                <DataGridTextColumn Header="Cikkszám"
+                                    Binding="{Binding Cikkszam}"
+                                    Width="105" />
+                <DataGridTextColumn Header="Termék neve"
+                                    Binding="{Binding TermekNev}"
+                                    Width="195" />
+                <DataGridTextColumn Header="Termék típusa"
+                                    Binding="{Binding TermekTipus}"
+                                    Width="135" />
+                <DataGridTextColumn Header="Szín"
+                                    Binding="{Binding Szin}"
+                                    Width="105" />
+                <DataGridTextColumn Header="Kiszerelés (L)"
+                                    Binding="{Binding KiszerelesLiter, StringFormat={}{0:N2} L}"
+                                    Width="108"
+                                    ElementStyle="{StaticResource RightCellTextStyle}" />
+                <DataGridTextColumn Header="Beszerzési ár"
+                                    Binding="{Binding BeszerzesiAr, StringFormat={}{0:N2} Ft}"
+                                    Width="120"
+                                    ElementStyle="{StaticResource RightCellTextStyle}" />
+                <DataGridTextColumn Header="Nettó ár"
+                                    Binding="{Binding NettoAr, StringFormat={}{0:N2} Ft}"
+                                    Width="115"
+                                    ElementStyle="{StaticResource RightCellTextStyle}" />
+                <DataGridTextColumn Header="Bruttó ár"
+                                    Binding="{Binding BruttoAr, StringFormat={}{0:N2} Ft}"
+                                    Width="115"
+                                    ElementStyle="{StaticResource RightCellTextStyle}" />
+                <DataGridTextColumn Header="Készlet (db)"
+                                    Binding="{Binding RaktarKeszletDb, StringFormat={}{0:N0} db}"
+                                    Width="96"
+                                    ElementStyle="{StaticResource RightCellTextStyle}"
+                                    CellStyle="{StaticResource StockCellStyle}" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <GridSplitter Grid.Row="2"
+                      Height="6"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Center"
+                      ResizeDirection="Rows"
+                      ResizeBehavior="PreviousAndNext"
+                      Background="#D0D7DE"
+                      Cursor="SizeNS"
+                      ToolTip="Húzza fel vagy le a lista és a szerkesztőpanel arányának módosításához" />
+
+        <ScrollViewer Grid.Row="3"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Auto"
+                      Margin="0,2,0,10">
+            <Border Background="{StaticResource CardBgBrush}"
+                    BorderBrush="{StaticResource BorderBrushSoft}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="16,14">
+                <Grid MinWidth="820">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="145" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="22" />
+                        <ColumnDefinition Width="145" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="5"
+                               Text="Kiválasztott festéktermék adatai"
+                               FontWeight="Bold"
+                               FontSize="13.5"
+                               Foreground="{StaticResource DarkNavyBrush}"
+                               Margin="0,0,0,10" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="0"
+                               Text="Termék ID:"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,9" />
+                    <TextBox Grid.Row="1" Grid.Column="1"
+                             x:Name="TxtProductId"
+                             Style="{StaticResource ModernTextBoxStyle}"
+                             IsReadOnly="True"
+                             IsTabStop="False"
+                             Margin="0,0,0,9" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="3"
+                               Text="Gyártó *:"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,9" />
+                    <ComboBox Grid.Row="1" Grid.Column="4"
+                              x:Name="CmbManufacturer"
+                              Style="{StaticResource ModernComboBoxStyle}"
+                              DisplayMemberPath="Nev"
+                              SelectedValuePath="GyartoId"
+                              IsEditable="False"
+                              TabIndex="0"
+                              Margin="0,0,0,9" />
+
+                    <TextBlock Grid.Row="2" Grid.Column="0"
+                               Text="Cikkszám *:"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,9" />
+                    <TextBox Grid.Row="2" Grid.Column="1"
+                             x:Name="TxtSku"
+                             Style="{StaticResource ModernTextBoxStyle}"
+                             MaxLength="30"
+                             TabIndex="1"
+                             Margin="0,0,0,9" />
+
+                    <TextBlock Grid.Row="2" Grid.Column="3"
+                               Text="Termék neve *:"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,9" />
+                    <TextBox Grid.Row="2" Grid.Column="4"
+                             x:Name="TxtProductName"
+                             Style="{StaticResource ModernTextBoxStyle}"
+                             MaxLength="120"
+                             TabIndex="2"
+                             Margin="0,0,0,9" />
+
+                    <TextBlock Grid.Row="3" Grid.Column="0"
+                               Text="Termék típusa *:"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,9" />
+                    <ComboBox Grid.Row="3" Grid.Column="1"
+                              x:Name="CmbProductType"
+                              Style="{StaticResource ModernComboBoxStyle}"
+                              IsEditable="True"
+                              IsTextSearchEnabled="True"
+                              TabIndex="3"
+                              Margin="0,0,0,9" />
+
+                    <TextBlock Grid.Row="3" Grid.Column="3"
+                               Text="Szín *:"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,9" />
+                    <TextBox Grid.Row="3" Grid.Column="4"
+                             x:Name="TxtColor"
+                             Style="{StaticResource ModernTextBoxStyle}"
+                             MaxLength="50"
+                             TabIndex="4"
+                             Margin="0,0,0,9" />
+
+                    <TextBlock Grid.Row="4" Grid.Column="0"
+                               Text="Kiszerelés (L) *:"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,9" />
+                    <TextBox Grid.Row="4" Grid.Column="1"
+                             x:Name="TxtPackageLiters"
+                             Style="{StaticResource ModernTextBoxStyle}"
+                             TabIndex="5"
+                             Margin="0,0,0,9" />
+
+                    <TextBlock Grid.Row="4" Grid.Column="3"
+                               Text="Beszerzési ár (Ft) *:"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,9" />
+                    <TextBox Grid.Row="4" Grid.Column="4"
+                             x:Name="TxtPurchasePrice"
+                             Style="{StaticResource ModernTextBoxStyle}"
+                             TabIndex="6"
+                             Margin="0,0,0,9" />
+
+                    <TextBlock Grid.Row="5" Grid.Column="0"
+                               Text="Nettó ár (Ft) *:"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,9" />
+                    <TextBox Grid.Row="5" Grid.Column="1"
+                             x:Name="TxtNetPrice"
+                             Style="{StaticResource ModernTextBoxStyle}"
+                             TabIndex="7"
+                             Margin="0,0,0,9" />
+
+                    <TextBlock Grid.Row="5" Grid.Column="3"
+                               Text="Bruttó ár (Ft) *:"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,9" />
+                    <Grid Grid.Row="5" Grid.Column="4" Margin="0,0,0,9">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0"
+                                 x:Name="TxtGrossPrice"
+                                 Style="{StaticResource ModernTextBoxStyle}"
+                                 TabIndex="8"
+                                 Margin="0,0,8,0" />
+                        <Button Grid.Column="1"
+                                x:Name="BtnCalculateGrossPrice"
+                                Content="+27% ÁFA számítása"
+                                Style="{StaticResource CalcButtonStyle}"
+                                TabIndex="9"
+                                Click="BtnCalculateGrossPrice_Click" />
+                    </Grid>
+
+                    <TextBlock Grid.Row="6" Grid.Column="0"
+                               Text="Raktárkészlet (db) *:"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,0" />
+                    <TextBox Grid.Row="6" Grid.Column="1"
+                             x:Name="TxtStockQuantity"
+                             Style="{StaticResource ModernTextBoxStyle}"
+                             TabIndex="10" />
+
+                    <TextBlock Grid.Row="6" Grid.Column="3" Grid.ColumnSpan="2"
+                               Text="Minden adat (a gyártó és a bruttó ár is) szabadon felülírható. A 0 db készlet engedélyezett (kifogyott tétel)."
+                               Foreground="{StaticResource MutedTextBrush}"
+                               FontStyle="Italic"
+                               FontSize="11.5"
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap" />
+                </Grid>
+            </Border>
+        </ScrollViewer>
+
+        <DockPanel Grid.Row="4" LastChildFill="True">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" Margin="10,0,0,0">
+                <Button x:Name="BtnSave"
+                        Content="Módosítás mentése"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        TabIndex="11"
+                        Margin="0,0,10,0"
+                        Click="BtnSave_Click" />
+                <Button x:Name="BtnDelete"
+                        Content="Termék törlése"
+                        Style="{StaticResource DangerButtonStyle}"
+                        TabIndex="12"
+                        Margin="0,0,10,0"
+                        Click="BtnDelete_Click" />
+                <Button x:Name="BtnClose"
+                        Content="Bezárás"
+                        Style="{StaticResource NeutralButtonStyle}"
+                        IsCancel="True"
+                        TabIndex="13"
+                        Click="BtnClose_Click" />
+            </StackPanel>
+            <TextBlock Text="* Minden mező kötelező  |  Több termék is szerkeszthető/törölhető egymás után."
+                       Foreground="{StaticResource MutedTextBrush}"
+                       FontSize="12"
+                       TextWrapping="Wrap"
+                       VerticalAlignment="Center" />
+        </DockPanel>
+    </Grid>
+</Window>

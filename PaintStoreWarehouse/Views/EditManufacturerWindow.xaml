@@ -1,0 +1,226 @@
+<Window x:Class="PaintStoreWarehouse.Views.EditManufacturerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Gyártó módosítása és törlése"
+        Height="650"
+        Width="960"
+        MinHeight="420"
+        MinWidth="620"
+        ResizeMode="CanResizeWithGrip"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource PageBgBrush}"
+        Loaded="Window_Loaded">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" MinHeight="120" />
+            <RowDefinition Height="8" />
+            <RowDefinition Height="245" MinHeight="115" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Background="{StaticResource DarkNavyBrush}"
+                CornerRadius="6"
+                Padding="14,10"
+                Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="Gyártó módosítása és törlése"
+                           Foreground="White"
+                           FontSize="16"
+                           FontWeight="Bold" />
+                <TextBlock Text="Válasszon ki egy gyártót a felső listából az adatok szerkesztéséhez vagy a szerződésbontás miatti törléshez. A középső elválasztó sáv egérrel húzható."
+                           Foreground="#D9E2F3"
+                           FontSize="12"
+                           TextWrapping="Wrap"
+                           Margin="0,3,0,0" />
+            </StackPanel>
+        </Border>
+
+        <DataGrid x:Name="DgManufacturers"
+                  Grid.Row="1"
+                  Style="{StaticResource ModernDataGridStyle}"
+                  SelectionChanged="DgManufacturers_SelectionChanged">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Gyártó ID"
+                                    Binding="{Binding GyartoId}"
+                                    Width="86"
+                                    ElementStyle="{StaticResource CenterCellTextStyle}" />
+                <DataGridTextColumn Header="Gyártó neve"
+                                    Binding="{Binding Nev}"
+                                    Width="210" />
+                <DataGridTextColumn Header="Származási ország"
+                                    Binding="{Binding Orszag}"
+                                    Width="140" />
+                <DataGridTextColumn Header="Kapcsolattartó"
+                                    Binding="{Binding Kapcsolattarto, TargetNullValue=''}"
+                                    Width="150" />
+                <DataGridTextColumn Header="Telefonszám"
+                                    Binding="{Binding Telefonszam}"
+                                    Width="145" />
+                <DataGridTextColumn Header="E-mail cím"
+                                    Binding="{Binding Email, TargetNullValue=''}"
+                                    Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <GridSplitter Grid.Row="2"
+                      Height="6"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Center"
+                      ResizeDirection="Rows"
+                      ResizeBehavior="PreviousAndNext"
+                      Background="#D0D7DE"
+                      Cursor="SizeNS"
+                      ToolTip="Húzza fel vagy le a lista és a szerkesztőpanel arányának módosításához" />
+
+        <ScrollViewer Grid.Row="3"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Auto"
+                      Margin="0,2,0,10">
+            <Border Background="{StaticResource CardBgBrush}"
+                    BorderBrush="{StaticResource BorderBrushSoft}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="16,14">
+                <Grid MinWidth="680">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="24" />
+                        <ColumnDefinition Width="140" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="5"
+                               Text="Kiválasztott gyártó adatai"
+                               FontWeight="Bold"
+                               FontSize="13.5"
+                               Foreground="{StaticResource DarkNavyBrush}"
+                               Margin="0,0,0,12" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="0"
+                               Text="Azonosító (ID):"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,10" />
+                    <TextBox Grid.Row="1" Grid.Column="1"
+                             x:Name="TxtManufacturerId"
+                             Style="{StaticResource ModernTextBoxStyle}"
+                             IsReadOnly="True"
+                             IsTabStop="False"
+                             Margin="0,0,0,10" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="3"
+                               Text="Gyártó neve *:"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,10" />
+                    <TextBox Grid.Row="1" Grid.Column="4"
+                             x:Name="TxtName"
+                             Style="{StaticResource ModernTextBoxStyle}"
+                             MaxLength="100"
+                             TabIndex="0"
+                             Margin="0,0,0,10" />
+
+                    <TextBlock Grid.Row="2" Grid.Column="0"
+                               Text="Származási ország *:"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,10" />
+                    <TextBox Grid.Row="2" Grid.Column="1"
+                             x:Name="TxtCountry"
+                             Style="{StaticResource ModernTextBoxStyle}"
+                             MaxLength="60"
+                             TabIndex="1"
+                             Margin="0,0,0,10" />
+
+                    <TextBlock Grid.Row="2" Grid.Column="3"
+                               Text="Kapcsolattartó:"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,10" />
+                    <TextBox Grid.Row="2" Grid.Column="4"
+                             x:Name="TxtContactPerson"
+                             Style="{StaticResource ModernTextBoxStyle}"
+                             MaxLength="100"
+                             TabIndex="2"
+                             Margin="0,0,0,10" />
+
+                    <TextBlock Grid.Row="3" Grid.Column="0"
+                               Text="Telefonszám *:"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,10" />
+                    <TextBox Grid.Row="3" Grid.Column="1"
+                             x:Name="TxtPhoneNumber"
+                             Style="{StaticResource ModernTextBoxStyle}"
+                             MaxLength="30"
+                             TabIndex="3"
+                             Margin="0,0,0,10" />
+
+                    <TextBlock Grid.Row="3" Grid.Column="3"
+                               Text="E-mail cím:"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,10" />
+                    <TextBox Grid.Row="3" Grid.Column="4"
+                             x:Name="TxtEmail"
+                             Style="{StaticResource ModernTextBoxStyle}"
+                             MaxLength="120"
+                             TabIndex="4"
+                             Margin="0,0,0,10" />
+
+                    <Border Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="5"
+                            Background="{StaticResource WarnBgBrush}"
+                            BorderBrush="#E5C97B"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="10,6"
+                            Margin="0,4,0,0">
+                        <TextBlock x:Name="TxtRelationInfo"
+                                   Text="Törlési szabály: Csak olyan gyártó törölhető (szerződésbontás), amelyhez 0 db festéktermék tartozik."
+                                   FontSize="12"
+                                   Foreground="#5C4400"
+                                   TextWrapping="Wrap" />
+                    </Border>
+                </Grid>
+            </Border>
+        </ScrollViewer>
+
+        <DockPanel Grid.Row="4" LastChildFill="True">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" Margin="10,0,0,0">
+                <Button x:Name="BtnSave"
+                        Content="Módosítás mentése"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        TabIndex="5"
+                        Margin="0,0,10,0"
+                        Click="BtnSave_Click" />
+                <Button x:Name="BtnDelete"
+                        Content="Gyártó törlése"
+                        Style="{StaticResource DangerButtonStyle}"
+                        TabIndex="6"
+                        Margin="0,0,10,0"
+                        Click="BtnDelete_Click" />
+                <Button x:Name="BtnClose"
+                        Content="Bezárás"
+                        Style="{StaticResource NeutralButtonStyle}"
+                        IsCancel="True"
+                        TabIndex="7"
+                        Click="BtnClose_Click" />
+            </StackPanel>
+            <TextBlock Text="* Kötelező mező  |  Több gyártó is szerkeszthető/törölhető egymás után."
+                       Foreground="{StaticResource MutedTextBrush}"
+                       FontSize="12"
+                       TextWrapping="Wrap"
+                       VerticalAlignment="Center" />
+        </DockPanel>
+    </Grid>
+</Window>

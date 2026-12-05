@@ -1,0 +1,5 @@
+{
+  "ConnectionStrings": {
+    "FestekboltDb": "Data Source=(LocalDB)\\MSSQLLocalDB;AttachDbFilename=|DataDirectory|\\Database\\Festekbolt.mdf;Integrated Security=True;Connect Timeout=30;Encrypt=False"
+  }
+}

@@ -1,0 +1,365 @@
+<Window x:Class="PaintStoreWarehouse.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:PaintStoreWarehouse.Views"
+        Title="Festékbolt Raktárkezelő Rendszer – Összes adat"
+        Height="700"
+        Width="1360"
+        MinHeight="440"
+        MinWidth="760"
+        ResizeMode="CanResizeWithGrip"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource PageBgBrush}"
+        Loaded="Window_Loaded">
+    <Window.Resources>
+        <views:ZeroStockConverter x:Key="ZeroStockConverter" />
+        <views:NullValueConverter x:Key="NullValueConverter" />
+        <views:HasProductVisibilityConverter x:Key="HasProductVisibilityConverter" />
+        <views:CanDecrementStockConverter x:Key="CanDecrementStockConverter" />
+
+        <Style x:Key="MainWindowRowStyle" TargetType="DataGridRow">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding TermekId, Converter={StaticResource NullValueConverter}}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource WarnBgBrush}" />
+                </DataTrigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{StaticResource SelectedRowBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="StockCellStyle" TargetType="DataGridCell" BasedOn="{StaticResource ModernDataGridCellStyle}">
+            <Setter Property="Padding" Value="4,0" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding RaktarKeszletDb, Converter={StaticResource ZeroStockConverter}}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource ZeroStockBgBrush}" />
+                    <Setter Property="Foreground" Value="{StaticResource ZeroStockFgBrush}" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="StockStepBaseButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BtnBg"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="3">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              Margin="0,-1,0,0" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="BtnBg" Property="Opacity" Value="0.32" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DecrementStockButtonStyle" TargetType="Button" BasedOn="{StaticResource StockStepBaseButtonStyle}">
+            <Setter Property="Background" Value="{StaticResource DangerRedBrush}" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource DangerRedHoverBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="IncrementStockButtonStyle" TargetType="Button" BasedOn="{StaticResource StockStepBaseButtonStyle}">
+            <Setter Property="Background" Value="{StaticResource CalcGreenBrush}" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource CalcGreenHoverBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" MinHeight="180" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Background="{StaticResource DarkNavyBrush}"
+                CornerRadius="6"
+                Padding="16,11"
+                Margin="0,0,0,10">
+            <DockPanel LastChildFill="True">
+                <WrapPanel DockPanel.Dock="Right"
+                           Orientation="Horizontal"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Right"
+                           Margin="12,0,0,0">
+                    <Border Background="#FFF2CC" CornerRadius="3" Padding="8,3" Margin="0,2,8,2">
+                        <TextBlock Text="Termék nélküli gyártó" FontSize="11.5" Foreground="#5C4400" FontWeight="SemiBold" />
+                    </Border>
+                    <Border Background="#FCE4D6" CornerRadius="3" Padding="8,3" Margin="0,2,0,2">
+                        <TextBlock Text="0 db (kifogyott) készlet" FontSize="11.5" Foreground="#9C0006" FontWeight="SemiBold" />
+                    </Border>
+                </WrapPanel>
+                <StackPanel>
+                    <TextBlock Text="Festékbolt Raktárkezelő Rendszer"
+                               Foreground="White"
+                               FontSize="18"
+                               FontWeight="Bold"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="Gyártók és festéktermékek egységes nyilvántartása – tárolt eljárásokkal, élő +/- készletkezeléssel és rendezéssel"
+                               Foreground="#D9E2F3"
+                               FontSize="12"
+                               TextWrapping="Wrap"
+                               Margin="0,3,0,0" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="1"
+                Background="{StaticResource CardBgBrush}"
+                BorderBrush="{StaticResource BorderBrushSoft}"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="10,8"
+                Margin="0,0,0,10">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
+                          MaxHeight="175">
+                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#F0F4FA"
+                            BorderBrush="#D9E2F3"
+                            BorderThickness="1"
+                            CornerRadius="5"
+                            Padding="10,6"
+                            Margin="0,0,10,4">
+                        <StackPanel>
+                            <TextBlock Text="GYÁRTÓK KEZELÉSE"
+                                       FontSize="10.5"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource DarkNavyBrush}"
+                                       Margin="0,0,0,5" />
+                            <WrapPanel Orientation="Horizontal">
+                                <Button x:Name="BtnCreateManufacturer"
+                                        Content="Új gyártó"
+                                        Style="{StaticResource PrimaryButtonStyle}"
+                                        Margin="0,0,6,2"
+                                        Click="BtnCreateManufacturer_Click" />
+                                <Button x:Name="BtnEditManufacturer"
+                                        Content="Gyártó módosítása / törlése"
+                                        Style="{StaticResource PrimaryButtonStyle}"
+                                        Margin="0,0,6,2"
+                                        Click="BtnEditManufacturer_Click" />
+                                <Button x:Name="BtnSearchManufacturers"
+                                        Content="Gyártó keresése"
+                                        Style="{StaticResource PrimaryButtonStyle}"
+                                        Margin="0,0,0,2"
+                                        Click="BtnSearchManufacturers_Click" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="#F2F8F0"
+                            BorderBrush="#D6E6CE"
+                            BorderThickness="1"
+                            CornerRadius="5"
+                            Padding="10,6"
+                            Margin="0,0,10,4">
+                        <StackPanel>
+                            <TextBlock Text="FESTÉKTERMÉKEK KEZELÉSE"
+                                       FontSize="10.5"
+                                       FontWeight="Bold"
+                                       Foreground="#274E13"
+                                       Margin="0,0,0,5" />
+                            <WrapPanel Orientation="Horizontal">
+                                <Button x:Name="BtnCreateProduct"
+                                        Content="Új termék"
+                                        Style="{StaticResource CalcButtonStyle}"
+                                        Margin="0,0,6,2"
+                                        Click="BtnCreateProduct_Click" />
+                                <Button x:Name="BtnEditProduct"
+                                        Content="Termék módosítása / törlése"
+                                        Style="{StaticResource CalcButtonStyle}"
+                                        Margin="0,0,6,2"
+                                        Click="BtnEditProduct_Click" />
+                                <Button x:Name="BtnSearchProducts"
+                                        Content="Termék keresése"
+                                        Style="{StaticResource CalcButtonStyle}"
+                                        Margin="0,0,0,2"
+                                        Click="BtnSearchProducts_Click" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="#F5F6F8"
+                            BorderBrush="#DCE1E8"
+                            BorderThickness="1"
+                            CornerRadius="5"
+                            Padding="10,6"
+                            Margin="0,0,0,4">
+                        <StackPanel>
+                            <TextBlock Text="RENDEZÉS ÉS NÉZET"
+                                       FontSize="10.5"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource MutedTextBrush}"
+                                       Margin="0,0,0,5" />
+                            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <ComboBox x:Name="CmbSortMode"
+                                          Style="{StaticResource ModernComboBoxStyle}"
+                                          Width="230"
+                                          SelectedIndex="0"
+                                          Margin="0,0,8,2"
+                                          ToolTip="SQL-oldali rendezés (magyar ábécérend, termék nélküli sorok a lista végén)"
+                                          SelectionChanged="CmbSortMode_SelectionChanged">
+                                    <ComboBoxItem Content="Alapértelmezett (Gyártó / Termék ID)" Tag="Default" />
+                                    <ComboBoxItem Content="ABC szerint: Terméknév (A → Z)" Tag="ProductNameAscending" />
+                                    <ComboBoxItem Content="ABC szerint: Terméknév (Z → A)" Tag="ProductNameDescending" />
+                                    <ComboBoxItem Content="Bruttó ár: Növekvő (olcsóbb elöl)" Tag="GrossPriceAscending" />
+                                    <ComboBoxItem Content="Bruttó ár: Csökkenő (drágább elöl)" Tag="GrossPriceDescending" />
+                                </ComboBox>
+                                <Button x:Name="BtnRefresh"
+                                        Content="Adatok frissítése"
+                                        Style="{StaticResource NeutralButtonStyle}"
+                                        Margin="0,0,0,2"
+                                        Click="BtnRefresh_Click" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+            </ScrollViewer>
+        </Border>
+
+        <DataGrid x:Name="DgAllData"
+                  Grid.Row="2"
+                  Style="{StaticResource ModernDataGridStyle}"
+                  RowStyle="{StaticResource MainWindowRowStyle}"
+                  RowHeight="34"
+                  Margin="0,0,0,10">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Termék típusa"
+                                    Binding="{Binding TermekTipus, TargetNullValue=''}"
+                                    Width="145" />
+                <DataGridTextColumn Header="Gyártó neve"
+                                    Binding="{Binding GyartoNev}"
+                                    Width="190" />
+                <DataGridTextColumn Header="Bruttó ár (Ft)"
+                                    Binding="{Binding BruttoAr, StringFormat={}{0:N2} Ft, TargetNullValue=''}"
+                                    Width="130"
+                                    ElementStyle="{StaticResource RightCellTextStyle}" />
+                <DataGridTemplateColumn Header="Készlet (db)"
+                                        SortMemberPath="RaktarKeszletDb"
+                                        Width="140"
+                                        CellStyle="{StaticResource StockCellStyle}">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Grid Visibility="{Binding TermekId, Converter={StaticResource HasProductVisibilityConverter}}"
+                                  VerticalAlignment="Center"
+                                  HorizontalAlignment="Center">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="62" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0"
+                                        Content="−"
+                                        ToolTip="Készlet csökkentése (-1 db)"
+                                        Style="{StaticResource DecrementStockButtonStyle}"
+                                        IsEnabled="{Binding RaktarKeszletDb, Converter={StaticResource CanDecrementStockConverter}}"
+                                        Click="BtnDecrementStock_Click" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding RaktarKeszletDb, StringFormat={}{0:N0} db, TargetNullValue=''}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Margin="4,0" />
+                                <Button Grid.Column="2"
+                                        Content="+"
+                                        ToolTip="Készlet növelése (+1 db)"
+                                        Style="{StaticResource IncrementStockButtonStyle}"
+                                        Click="BtnIncrementStock_Click" />
+                            </Grid>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Gyártó ID"
+                                    Binding="{Binding GyartoId}"
+                                    Width="82"
+                                    ElementStyle="{StaticResource CenterCellTextStyle}" />
+                <DataGridTextColumn Header="Ország"
+                                    Binding="{Binding Orszag}"
+                                    Width="115" />
+                <DataGridTextColumn Header="Kapcsolattartó"
+                                    Binding="{Binding Kapcsolattarto, TargetNullValue=''}"
+                                    Width="135" />
+                <DataGridTextColumn Header="Telefonszám"
+                                    Binding="{Binding Telefonszam}"
+                                    Width="135" />
+                <DataGridTextColumn Header="E-mail"
+                                    Binding="{Binding Email, TargetNullValue=''}"
+                                    Width="185" />
+                <DataGridTextColumn Header="Termék ID"
+                                    Binding="{Binding TermekId, TargetNullValue=''}"
+                                    Width="84"
+                                    ElementStyle="{StaticResource CenterCellTextStyle}" />
+                <DataGridTextColumn Header="Cikkszám"
+                                    Binding="{Binding Cikkszam, TargetNullValue=''}"
+                                    Width="105" />
+                <DataGridTextColumn Header="Termék neve"
+                                    Binding="{Binding TermekNev, TargetNullValue=''}"
+                                    Width="205" />
+                <DataGridTextColumn Header="Szín"
+                                    Binding="{Binding Szin, TargetNullValue=''}"
+                                    Width="115" />
+                <DataGridTextColumn Header="Kiszerelés (L)"
+                                    Binding="{Binding KiszerelesLiter, StringFormat={}{0:N2} L, TargetNullValue=''}"
+                                    Width="115"
+                                    ElementStyle="{StaticResource RightCellTextStyle}" />
+                <DataGridTextColumn Header="Beszerzési ár (Ft)"
+                                    Binding="{Binding BeszerzesiAr, StringFormat={}{0:N2} Ft, TargetNullValue=''}"
+                                    Width="135"
+                                    ElementStyle="{StaticResource RightCellTextStyle}" />
+                <DataGridTextColumn Header="Nettó ár (Ft)"
+                                    Binding="{Binding NettoAr, StringFormat={}{0:N2} Ft, TargetNullValue=''}"
+                                    Width="125"
+                                    ElementStyle="{StaticResource RightCellTextStyle}" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <Border Grid.Row="3"
+                Background="{StaticResource LightBlueBrush}"
+                BorderBrush="{StaticResource BorderBrushSoft}"
+                BorderThickness="1"
+                CornerRadius="5"
+                Padding="12,8">
+            <DockPanel LastChildFill="True">
+                <TextBlock x:Name="TxtLastUpdated"
+                           DockPanel.Dock="Right"
+                           Text=""
+                           FontSize="12"
+                           Foreground="{StaticResource MutedTextBrush}"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Right"
+                           Margin="12,0,0,0" />
+                <TextBlock x:Name="TxtStatusSummary"
+                           Text="Adatok betöltése..."
+                           FontWeight="SemiBold"
+                           FontSize="13"
+                           Foreground="{StaticResource DarkNavyBrush}"
+                           TextWrapping="Wrap"
+                           VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
